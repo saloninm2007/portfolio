@@ -1,0 +1,3303 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KYP prototype</title>
+<meta name="claude:search" content="Interactive mobile prototype of an insurance app's Know Your Policy tab, shown inside a phone frame. Tap tiles and rows to open chat style explainers, plan a hospitalisation or build a claim checklist.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}::-webkit-scrollbar{width:0;height:0}*{scrollbar-width:none}@keyframes blink{50%{opacity:0}}</style>
+<script src="assets/vendor/react.production.min.js"></script>
+<script src="assets/vendor/react-dom.production.min.js"></script>
+<style>@font-face{font-family:'DM Sans';src:url(assets/fonts/DMSans-Variable.woff2) format('woff2');font-weight:100 1000}</style></head><body><div id="root"></div>
+<script>function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
+const {
+  useState,
+  useRef,
+  useEffect
+} = React;
+const BOT_ICON = "data:image/png;base64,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";
+const R = {
+  mn: "#001965",
+  rl: "#0032C8",
+  el: "#1E56FF",
+  mint: "#A2FAA3",
+  ink: "#0B1B3F",
+  body: "#475569",
+  mute: "#94A3B8",
+  line: "#E8ECF3",
+  bg: "#F4F6FB",
+  w: "#fff",
+  gn: "#0E9F6E",
+  gnBg: "#E7F8F0",
+  am: "#B45309",
+  amBg: "#FEF6E7",
+  rd: "#D03A3A",
+  rdBg: "#FDECEC"
+};
+const FONT = "'DM Sans', system-ui, -apple-system, sans-serif";
+const rINR = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const RP = {
+  insurer: "Niva Bupa",
+  product: "ReAssure 2.0",
+  variant: "Titanium+",
+  type: "Family Floater",
+  holder: "Ritesh",
+  si: 1000000,
+  subCap: 100000,
+  copayPct: 20,
+  members: ["Ritesh", "Priya", "Vidhi"],
+  waitingClears: "2 Jul 2026",
+  waitingMonthsLeft: 15,
+  waitingConditions: ["Cataract", "Hernia", "Knee replacement", "Kidney stones", "Piles", "PCOD", "+5 more"]
+};
+function ExBillSplit({
+  youPct = 0,
+  base = 300000
+}) {
+  const insurerPct = 100 - youPct;
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      height: 36,
+      borderRadius: 10,
+      overflow: "hidden",
+      fontSize: 11,
+      fontWeight: 700,
+      color: "#fff"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: `${insurerPct}%`,
+      background: R.el,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center"
+    }
+  }, "Insurer ", insurerPct, "%"), youPct > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: `${youPct}%`,
+      background: R.am,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center"
+    }
+  }, "You ", youPct, "%")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      color: R.body,
+      marginTop: 8,
+      lineHeight: 1.5
+    }
+  }, "On a ", rINR(base), " approved bill: insurer pays ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: R.ink
+    }
+  }, rINR(base * insurerPct / 100)), ", you pay ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: youPct ? R.am : R.gn
+    }
+  }, rINR(base * youPct / 100)), " in co-pay."));
+}
+function ExCompare({
+  rows
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      border: `1px solid ${R.line}`,
+      borderRadius: 12,
+      overflow: "hidden"
+    }
+  }, rows.map((r, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      gap: 10,
+      padding: "11px 13px",
+      borderBottom: i < rows.length - 1 ? `1px solid ${R.line}` : "none",
+      background: r.ok ? R.gnBg : R.w
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      flexShrink: 0
+    }
+  }, r.ok ? "✅" : "⚠️"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
+      fontWeight: 700,
+      color: R.ink
+    }
+  }, r.label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      color: R.body,
+      marginTop: 1,
+      lineHeight: 1.45
+    }
+  }, r.text)))));
+}
+function ExTimeline({
+  nodes,
+  chips
+}) {
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "flex-start",
+      position: "relative"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "absolute",
+      top: 7,
+      left: "8%",
+      right: "8%",
+      height: 2,
+      background: R.line
+    }
+  }), nodes.map((n, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      flex: 1,
+      textAlign: "center",
+      position: "relative"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 16,
+      height: 16,
+      borderRadius: "50%",
+      background: i === 0 ? R.gn : R.am,
+      margin: "0 auto",
+      border: `3px solid ${R.w}`,
+      boxShadow: `0 0 0 1px ${i === 0 ? R.gn : R.am}`
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      fontWeight: 700,
+      color: R.ink,
+      marginTop: 6
+    }
+  }, n.t), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10.5,
+      color: R.mute,
+      marginTop: 1,
+      lineHeight: 1.35
+    }
+  }, n.sub)))), chips && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 6,
+      marginTop: 12
+    }
+  }, chips.map((c, i) => /*#__PURE__*/React.createElement("span", {
+    key: i,
+    style: {
+      fontSize: 11,
+      padding: "5px 10px",
+      borderRadius: 13,
+      background: R.amBg,
+      color: R.am,
+      fontWeight: 600
+    }
+  }, c))));
+}
+function ExCapBar({
+  cap,
+  typical
+}) {
+  const coveredPct = Math.round(cap / typical * 100);
+  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      height: 36,
+      borderRadius: 10,
+      overflow: "hidden",
+      fontSize: 11,
+      fontWeight: 700,
+      color: "#fff"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: `${coveredPct}%`,
+      background: R.gn,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      minWidth: 64
+    }
+  }, "Pays ", rINR(cap)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      background: R.am,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center"
+    }
+  }, "You ", rINR(typical - cap))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      color: R.body,
+      marginTop: 8,
+      lineHeight: 1.5
+    }
+  }, "On a typical ", rINR(typical), " robotic procedure, the ", rINR(cap), " cap means roughly ", /*#__PURE__*/React.createElement("b", {
+    style: {
+      color: R.am
+    }
+  }, rINR(typical - cap)), " is yours."));
+}
+function ExStat({
+  value,
+  note
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 26,
+      fontWeight: 800,
+      color: R.mn,
+      flexShrink: 0
+    }
+  }, value), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: R.body,
+      lineHeight: 1.5
+    }
+  }, note));
+}
+function ExCovered({
+  ok,
+  text
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 11,
+      alignItems: "flex-start",
+      background: ok ? R.gnBg : R.rdBg,
+      borderRadius: 12,
+      padding: "12px 14px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 16
+    }
+  }, ok ? "✅" : "🚫"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
+      color: R.body,
+      lineHeight: 1.55
+    }
+  }, text));
+}
+function ExBillTable({
+  title,
+  base,
+  you = 0,
+  youLabel = "You pay",
+  yours,
+  note
+}) {
+  const insurer = base - you;
+  const line = (label, amt, opts = {}) => /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "baseline",
+      padding: "11px 0",
+      borderTop: opts.top ? `1px solid ${R.line}` : "none"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12.5,
+      color: opts.color || R.body,
+      fontWeight: 600
+    }
+  }, label), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: opts.big ? 15 : 13.5,
+      color: opts.color || R.ink,
+      fontWeight: 800,
+      fontVariantNumeric: "tabular-nums"
+    }
+  }, rINR(amt)));
+  return /*#__PURE__*/React.createElement("div", null, title && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: R.mute,
+      fontWeight: 600,
+      marginBottom: 8
+    }
+  }, title), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: R.bg,
+      borderRadius: 12,
+      padding: "2px 14px"
+    }
+  }, line("Total approved bill", base, {
+    big: true
+  }), line("Insurer pays", insurer, {
+    color: R.gn,
+    top: true
+  }), line(youLabel, you, {
+    color: you > 0 ? R.am : R.gn,
+    top: true
+  })), yours && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 9,
+      background: R.gnBg,
+      borderRadius: 11,
+      padding: "11px 14px",
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center"
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12,
+      fontWeight: 700,
+      color: R.gn
+    }
+  }, yours.label), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 15,
+      fontWeight: 800,
+      color: R.gn
+    }
+  }, rINR(yours.amt))), note && /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      color: R.body,
+      marginTop: 9,
+      lineHeight: 1.5
+    }
+  }, note));
+}
+function Example({
+  ex
+}) {
+  if (!ex) return null;
+  switch (ex.kind) {
+    case "billTable":
+      return /*#__PURE__*/React.createElement(ExBillTable, ex);
+    case "billSplit":
+      return /*#__PURE__*/React.createElement(ExBillSplit, ex);
+    case "compare":
+      return /*#__PURE__*/React.createElement(ExCompare, ex);
+    case "timeline":
+      return /*#__PURE__*/React.createElement(ExTimeline, ex);
+    case "capBar":
+      return /*#__PURE__*/React.createElement(ExCapBar, ex);
+    case "stat":
+      return /*#__PURE__*/React.createElement(ExStat, ex);
+    case "covered":
+      return /*#__PURE__*/React.createElement(ExCovered, ex);
+    default:
+      return null;
+  }
+}
+const PARTS = [{
+  key: "core",
+  label: "Most important to know",
+  rows: [{
+    id: "claims",
+    icon: "🏥",
+    label: "Cashless hospitals near you",
+    jargon: "Network & TPA",
+    value: "10,000+",
+    status: "good",
+    explain: "At any of 10,000+ network hospitals the insurer settles the bill directly, you don't pay first and wait. Approval is usually around 30 minutes.",
+    ex: {
+      kind: "stat",
+      value: "10,000+",
+      note: "cashless hospitals, including most big chains near you."
+    }
+  }, {
+    id: "room",
+    icon: "🛏",
+    label: "Room you can choose",
+    jargon: "Room rent limit",
+    value: "Any room",
+    status: "good",
+    explain: "There's no cap on your room. That's rare and valuable, most plans limit your room, and a pricier room there quietly shrinks the payout on your whole bill.",
+    ex: {
+      kind: "compare",
+      rows: [{
+        ok: false,
+        label: "Most plans (1% cap)",
+        text: "Pick a pricier room and the same % is cut from your entire bill, surgeon, tests, everything."
+      }, {
+        ok: true,
+        label: "Your plan",
+        text: "Any room, no cap. No proportionate deduction, ever."
+      }]
+    }
+  }, {
+    id: "copay",
+    icon: "💸",
+    label: "Co-pay",
+    jargon: "Your fixed share",
+    value: "20%",
+    status: "watch",
+    explain: "Co-pay is a fixed share of every approved bill you pay yourself. Yours is 20%, so on a ₹3,00,000 hospital bill, ₹60,000 is yours and the insurer pays ₹2,40,000. It applies to most claims, so it's worth knowing before you're admitted.",
+    ex: {
+      kind: "billTable",
+      title: "On a ₹3,00,000 hospital bill",
+      base: 300000,
+      you: 60000,
+      youLabel: "You pay · 20% co-pay",
+      note: "Your co-pay is 20%, a fixed share you cover on every approved claim, while the insurer pays the remaining 80%."
+    }
+  }, {
+    id: "si",
+    icon: "🛡️",
+    label: "Total cover",
+    jargon: "Sum insured",
+    value: rINR(1000000),
+    status: "good",
+    explain: "₹10 lakh is the most the policy pays in a year, shared across everyone on it, and it grows every claim-free year via Booster+, towards ₹1 crore.",
+    ex: {
+      kind: "stat",
+      value: "₹10L",
+      note: "grows towards ₹1 crore with each claim-free year (Booster+)."
+    }
+  }]
+}, {
+  key: "affects",
+  label: "Things that can change what you're paid",
+  rows: [{
+    id: "waiting",
+    icon: "⏳",
+    label: "Treatments not claimable yet",
+    jargon: "Waiting periods",
+    value: `Clears Jul ’26`,
+    status: "watch",
+    explain: `A few planned treatments aren't claimable until ${RP.waitingClears} (about ${RP.waitingMonthsLeft} months away). Until then they're paid by you. Accidents and emergencies are covered from day one.`,
+    ex: {
+      kind: "timeline",
+      nodes: [{
+        t: "Today",
+        sub: "Accidents & emergencies covered"
+      }, {
+        t: RP.waitingClears,
+        sub: "Listed treatments claimable"
+      }],
+      chips: RP.waitingConditions
+    }
+  }, {
+    id: "sublimit",
+    icon: "📊",
+    label: "Caps on specific procedures",
+    jargon: "Sub-limits",
+    value: "Robotic ₹1L",
+    status: "watch",
+    explain: `Most things use your full ${rINR(RP.si)} cover. But a robotic surgery is capped at ${rINR(RP.subCap)}, anything above is yours. Cancer and cardiac robotic surgeries are exempt and get the full cover.`,
+    ex: {
+      kind: "billTable",
+      title: "A typical ₹4,00,000 robotic surgery",
+      base: 400000,
+      you: 300000,
+      youLabel: "You pay · above the ₹1L cap",
+      note: "Robotic surgery is capped at ₹1L, so the rest is yours. Cancer & cardiac robotic surgeries are exempt, fully covered."
+    }
+  }, {
+    id: "consumables",
+    icon: "🧤",
+    label: "Gloves, syringes, masks etc.",
+    jargon: "Consumables",
+    value: "Covered",
+    status: "good",
+    explain: "The small disposables hospitals often charge separately (and many policies refuse) are covered across all 4 IRDAI lists, that alone can save ₹20,000–50,000 on a claim.",
+    ex: {
+      kind: "covered",
+      ok: true,
+      text: "All 4 IRDAI consumable lists are payable, not deducted from your settlement."
+    }
+  }, {
+    id: "restoration",
+    icon: "🔄",
+    label: "Cover refills if you use it up",
+    jargon: "Restoration",
+    value: "Unlimited",
+    status: "good",
+    explain: "If you exhaust your cover during the year, it refills, unlimited times, even for the same illness or person. One big claim doesn't leave the family unprotected.",
+    ex: {
+      kind: "stat",
+      value: "Unlimited",
+      note: "your ₹10L refills if used up, same illness and same person included."
+    }
+  }, {
+    id: "prepost",
+    icon: "📅",
+    label: "Costs before & after hospital",
+    jargon: "Pre & post hospitalisation",
+    value: "60 + 180 days",
+    status: "good",
+    explain: "Tests and consults 60 days before admission, and follow-ups up to 180 days after, count as part of the claim, not separate bills you swallow.",
+    ex: {
+      kind: "stat",
+      value: "60 + 180",
+      note: "days of linked costs before and after admission are covered."
+    }
+  }]
+}, {
+  key: "extras",
+  label: "Extras you've got",
+  rows: [{
+    id: "checkup",
+    icon: "🩺",
+    label: "Free yearly health check",
+    jargon: "Health check-up",
+    value: "₹10,000/yr",
+    status: "good",
+    explain: "A health check-up worth up to ₹10,000 every year, from day one, no waiting.",
+    ex: {
+      kind: "stat",
+      value: "₹10k/yr",
+      note: "annual health check, available immediately."
+    }
+  }, {
+    id: "ambulance",
+    icon: "🚑",
+    label: "Ambulance",
+    jargon: "Road & air",
+    value: "Road · air ₹2.5L",
+    status: "good",
+    explain: "Road ambulance is covered, and air ambulance up to ₹2.5 lakh for serious emergencies.",
+    ex: {
+      kind: "covered",
+      ok: true,
+      text: "Road ambulance covered; air ambulance up to ₹2.5 lakh."
+    }
+  }, {
+    id: "econsult",
+    icon: "💬",
+    label: "Doctor on call & 2nd opinion",
+    jargon: "E-consult",
+    value: "Unlimited",
+    status: "good",
+    explain: "Unlimited online consultations and second opinions, so you can check something without a hospital visit.",
+    ex: {
+      kind: "covered",
+      ok: true,
+      text: "Unlimited online consults and expert second opinions."
+    }
+  }, {
+    id: "ayush",
+    icon: "🌿",
+    label: "Ayurveda, homeopathy, etc.",
+    jargon: "AYUSH",
+    value: "Covered",
+    status: "good",
+    explain: "Treatment under Ayurveda, Yoga, Unani, Siddha and Homeopathy is covered (24-hour admission minimum).",
+    ex: {
+      kind: "covered",
+      ok: true,
+      text: "AYUSH in-patient treatment is covered (24-hr admission)."
+    }
+  }, {
+    id: "hospicash",
+    icon: "🏦",
+    label: "Daily cash while admitted",
+    jargon: "Hospicash",
+    value: "₹800/day",
+    status: "good",
+    explain: "₹800 for each day you're admitted, for the incidentals around a stay, food, travel, a helper.",
+    ex: {
+      kind: "stat",
+      value: "₹800/day",
+      note: "paid for each day admitted, on top of the bill."
+    }
+  }, {
+    id: "wellness",
+    icon: "🏷️",
+    label: "Rewards & renewal discount",
+    jargon: "Wellness",
+    value: "Up to 15% off",
+    status: "good",
+    explain: "Staying active earns wellness points that can cut up to 15% off your renewal premium.",
+    ex: {
+      kind: "stat",
+      value: "15%",
+      note: "off renewal for staying active through the year."
+    }
+  }]
+}, {
+  key: "addons",
+  label: "Add-ons",
+  rows: [{
+    id: "addons",
+    icon: "⚡",
+    label: "Add-ons on your plan",
+    jargon: "Riders",
+    value: "1 active · 4 available",
+    status: "good",
+    explain: "Safeguard+ is active (it makes consumables payable and protects Booster+ on small claims). Four more add-ons are available to extend cover.",
+    ex: {
+      kind: "stat",
+      value: "1 / 5",
+      note: "Safeguard+ active. Hospital Cash, Personal Accident and 2 more available."
+    }
+  }]
+}, {
+  key: "gaps",
+  label: "Not in this plan",
+  rows: [{
+    id: "opd",
+    icon: "🦷",
+    label: "Clinic visits & dental",
+    jargon: "OPD & dental",
+    value: "Not covered",
+    status: "gap",
+    explain: "Day-to-day doctor visits and dental work aren't covered, this plan is built for hospitalisation.",
+    ex: {
+      kind: "covered",
+      ok: false,
+      text: "OPD and dental aren't covered, these stay out-of-pocket."
+    }
+  }, {
+    id: "maternity",
+    icon: "🤱",
+    label: "Maternity & newborn",
+    jargon: "Maternity",
+    value: "Not covered",
+    status: "gap",
+    explain: "Pregnancy, delivery and newborn cover aren't included. If that's on the horizon, look at a plan or rider that adds it.",
+    ex: {
+      kind: "covered",
+      ok: false,
+      text: "Maternity & newborn aren't covered, consider a rider in advance."
+    }
+  }, {
+    id: "global",
+    icon: "🌍",
+    label: "Treatment abroad",
+    jargon: "Global cover",
+    value: "Not available",
+    status: "gap",
+    explain: "Planned treatment outside India isn't covered under this plan.",
+    ex: {
+      kind: "covered",
+      ok: false,
+      text: "Planned treatment abroad isn't covered."
+    }
+  }]
+}];
+const findRow = id => {
+  for (const p of PARTS) {
+    const r = p.rows.find(x => x.id === id);
+    if (r) return r;
+  }
+  return null;
+};
+function claimChecklist() {
+  return [{
+    id: "form",
+    icon: "📄",
+    label: "Filled claim form",
+    tip: "Download from the Niva Bupa app"
+  }, {
+    id: "bills",
+    icon: "🧾",
+    label: "Original bills & receipts",
+    tip: "Pharmacy, diagnostics, room, all originals"
+  }, {
+    id: "discharge",
+    icon: "📋",
+    label: "Discharge summary",
+    tip: "Signed by the treating doctor"
+  }, {
+    id: "rx",
+    icon: "💊",
+    label: "Doctor's prescriptions",
+    tip: "For every medicine billed"
+  }, {
+    id: "reports",
+    icon: "🔬",
+    label: "Investigation reports",
+    tip: "MRI, CT, blood tests"
+  }, {
+    id: "prepost",
+    icon: "📅",
+    label: "Pre & post-hospital bills",
+    tip: "60 days before, 180 days after"
+  }, {
+    id: "bank",
+    icon: "🏦",
+    label: "Cancelled cheque",
+    tip: "For the reimbursement transfer"
+  }, {
+    id: "id",
+    icon: "🪪",
+    label: "Patient ID proof",
+    tip: "Aadhaar or PAN"
+  }];
+}
+const PROCEDURES = [{
+  id: "knee",
+  label: "Knee replacement",
+  methods: true,
+  waiting: true
+}, {
+  id: "cataract",
+  label: "Cataract",
+  methods: false,
+  waiting: true
+}, {
+  id: "cardiac",
+  label: "Cardiac (heart)",
+  methods: true,
+  roboticExempt: true
+}, {
+  id: "maternity",
+  label: "Maternity / delivery",
+  notCovered: true
+}, {
+  id: "other",
+  label: "Something else",
+  methods: true
+}];
+const PROC_LABEL = Object.fromEntries(PROCEDURES.map(p => [p.id, p.label]));
+const METHODS = [{
+  id: "robotic",
+  label: "Robotic"
+}, {
+  id: "open",
+  label: "Conventional / open"
+}];
+function suggestHospital(robotic) {
+  return robotic ? {
+    name: "Kokilaben Ambani Hospital",
+    area: "Andheri West",
+    km: "7 km",
+    note: "Cashless · dedicated robotic surgery unit"
+  } : {
+    name: "Fortis Hospital",
+    area: "Mulund",
+    km: "5 km",
+    note: "Cashless · 24×7 insurance desk"
+  };
+}
+function planFor(intake) {
+  if (!intake || !intake.procedure) return null;
+  const proc = PROCEDURES.find(p => p.id === intake.procedure);
+  const robotic = intake.method === "robotic";
+  const findings = [];
+  let verdict = "good";
+  if (proc.notCovered) {
+    verdict = "gap";
+    findings.push({
+      icon: "🚫",
+      text: "Maternity isn't covered under this plan, the whole bill would be yours. Worth a maternity rider or a separate plan well in advance."
+    });
+  } else {
+    if (proc.waiting) {
+      verdict = "watch";
+      findings.push({
+        icon: "⏳",
+        text: `${proc.label} is still in its waiting period, not claimable until ${RP.waitingClears} (about ${RP.waitingMonthsLeft} months). Before then you'd pay it yourself.`
+      });
+    }
+    if (robotic && proc.roboticExempt) findings.push({
+      icon: "✅",
+      text: "Robotic surgery is normally capped at ₹1L, but cardiac robotic is exempt, so this is fully covered up to your ₹10L."
+    });else if (robotic) {
+      if (verdict === "good") verdict = "watch";
+      findings.push({
+        icon: "📊",
+        text: `Robotic ${proc.label.toLowerCase()} is capped at ${rINR(RP.subCap)}. A robotic procedure often runs ₹3–4L, so roughly ₹2–3L could be yours. The conventional version uses your full cover.`
+      });
+    }
+    if (!proc.waiting && (!robotic || proc.roboticExempt)) findings.push({
+      icon: "🛡️",
+      text: `Covered up to your ${rINR(RP.si)}, any room. A ${RP.copayPct}% co-pay applies, so you'd cover about ${RP.copayPct}% of the approved bill.`
+    });
+  }
+  const hospital = proc.notCovered ? null : suggestHospital(robotic);
+  let estimate;
+  if (proc.notCovered) estimate = "Entire bill is yours";else if (proc.waiting) estimate = `Self-paid until ${RP.waitingClears}`;else if (robotic && !proc.roboticExempt) estimate = "~₹2–3 lakh";else estimate = `~${RP.copayPct}% (your co-pay)`;
+  const steps = proc.notCovered ? ["Ask the assistant about a maternity rider or alternative plan."] : ["Get your doctor's recommendation for admission.", "Submit the pre-authorisation form to the hospital's insurance desk 48–72 hrs before admission.", "Carry your Niva Bupa health card and a photo ID.", "Cashless approval usually comes within a few hours."];
+  return {
+    verdict,
+    findings,
+    hospital,
+    estimate,
+    steps,
+    robotic
+  };
+}
+function Q({
+  label,
+  options,
+  value,
+  onPick
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 18
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13.5,
+      fontWeight: 700,
+      color: R.ink,
+      marginBottom: 9
+    }
+  }, label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 8
+    }
+  }, options.map(o => {
+    const on = value === o.id;
+    return /*#__PURE__*/React.createElement("div", {
+      key: o.id,
+      onClick: () => onPick(o.id),
+      style: {
+        padding: "8px 14px",
+        borderRadius: 13,
+        cursor: "pointer",
+        border: `1.5px solid ${on ? R.el : R.line}`,
+        background: on ? "#EEF2FE" : R.w,
+        fontSize: 13,
+        fontWeight: 600,
+        color: on ? R.mn : R.body
+      }
+    }, o.label);
+  })));
+}
+const primaryBtn = on => ({
+  width: "100%",
+  marginTop: 6,
+  padding: "13px 0",
+  borderRadius: 13,
+  border: "none",
+  background: on ? R.el : "#C7D2FE",
+  color: "#fff",
+  fontFamily: FONT,
+  fontWeight: 700,
+  fontSize: 14.5,
+  cursor: on ? "pointer" : "default"
+});
+function BackBar({
+  onBack
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+      padding: "10px 18px 6px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    onClick: onBack,
+    style: {
+      width: 32,
+      height: 32,
+      borderRadius: "50%",
+      background: "#EEF1F7",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      color: R.ink,
+      cursor: "pointer"
+    }
+  }, "\u2039"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      fontWeight: 600,
+      color: R.mute
+    }
+  }, "Back to policy"));
+}
+function InlineChat({
+  ctx
+}) {
+  const [msgs, setMsgs] = useState([]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const scroller = useRef(null);
+  useEffect(() => {
+    scroller.current?.scrollTo(0, 99999);
+  }, [msgs, loading]);
+  const push = m => setMsgs(p => [...p, m]);
+  const ask = async (q, presetAnswer) => {
+    const question = (q ?? input).trim();
+    if (!question) return;
+    push({
+      role: "user",
+      text: question
+    });
+    setInput("");
+    if (presetAnswer) {
+      push({
+        role: "bot",
+        text: presetAnswer.text,
+        ex: presetAnswer.ex
+      });
+      return;
+    }
+    setLoading(true);
+    try {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          system: `You are CoverSure's Know-Your-Policy assistant for ${RP.holder}'s ${RP.insurer} ${RP.product}. ${RP.si === 1000000 ? "Sum insured ₹10L, grows to ₹1Cr via Booster+. Any room, no cap. Co-pay 20% (you pay 20% of every approved bill). Robotic surgery sub-limit ₹1L (cancer & cardiac robotic exempt). 24-month waiting for cataract/knee/hernia etc., clears 2 Jul 2026. Consumables (4 IRDAI lists), unlimited restoration, 60/180 pre-post, AYUSH, ₹10k check-up, ambulance. NOT covered: OPD/dental, maternity, abroad." : ""} The user is currently viewing: ${ctx.label}. ${ctx.system || ""} On the customer's side. Plain warm English, no jargon, 3-5 sentences, rupee example when helpful.`,
+          messages: [{
+            role: "user",
+            content: question
+          }]
+        })
+      });
+      const d = await r.json();
+      push({
+        role: "bot",
+        text: d.content?.map(c => c.text || "").join("") || "This portfolio demo answers the suggested questions. Free typing runs on the live AI model in the app."
+      });
+    } catch {
+      push({
+        role: "bot",
+        text: "This portfolio demo answers the suggested questions. Free typing runs on the live AI model in the app."
+      });
+    }
+    setLoading(false);
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 18,
+      borderTop: `1px solid ${R.line}`,
+      paddingTop: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 700,
+      letterSpacing: 1.2,
+      textTransform: "uppercase",
+      color: R.mute,
+      marginBottom: 10
+    }
+  }, "Ask about ", ctx.label), /*#__PURE__*/React.createElement("div", {
+    ref: scroller,
+    style: {
+      maxHeight: 260,
+      overflowY: "auto",
+      marginBottom: msgs.length ? 12 : 0
+    }
+  }, msgs.map((m, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      justifyContent: m.role === "user" ? "flex-end" : "flex-start",
+      marginBottom: 9
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: "88%",
+      padding: "10px 13px",
+      borderRadius: 14,
+      fontSize: 13,
+      lineHeight: 1.55,
+      background: m.role === "user" ? R.el : "#F1F4FA",
+      color: m.role === "user" ? "#fff" : R.ink
+    }
+  }, /*#__PURE__*/React.createElement("div", null, m.text), m.ex && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 10
+    }
+  }, /*#__PURE__*/React.createElement(Example, {
+    ex: m.ex
+  }))))), loading && /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "#F1F4FA",
+      borderRadius: 14,
+      padding: "10px 14px",
+      fontSize: 13,
+      color: R.mute,
+      display: "inline-block"
+    }
+  }, "Thinking\u2026")), msgs.length === 0 && ctx.chips && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 7,
+      marginBottom: 10
+    }
+  }, ctx.chips.map((c, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    onClick: () => ask(c.q, c.answer),
+    style: {
+      fontSize: 12,
+      color: R.rl,
+      background: "#EEF2FE",
+      border: "1px solid #DCE4FD",
+      borderRadius: 16,
+      padding: "7px 12px",
+      cursor: "pointer",
+      fontWeight: 600
+    }
+  }, c.q))), ctx.actions && ctx.actions.length > 0 && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexWrap: "wrap",
+      gap: 7,
+      marginBottom: 10
+    }
+  }, ctx.actions.map((a, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    onClick: a.run,
+    style: {
+      fontSize: 12,
+      color: "#fff",
+      background: R.mn,
+      borderRadius: 16,
+      padding: "7px 13px",
+      cursor: "pointer",
+      fontWeight: 700
+    }
+  }, a.label))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 9
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    value: input,
+    onChange: e => setInput(e.target.value),
+    onKeyDown: e => e.key === "Enter" && ask(),
+    placeholder: "Type your question\u2026",
+    style: {
+      flex: 1,
+      padding: "11px 15px",
+      borderRadius: 22,
+      border: `1px solid ${R.line}`,
+      fontSize: 13.5,
+      fontFamily: FONT,
+      outline: "none"
+    }
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: () => ask(),
+    style: {
+      width: 42,
+      height: 42,
+      borderRadius: "50%",
+      background: R.el,
+      border: "none",
+      color: "#fff",
+      fontSize: 17,
+      cursor: "pointer",
+      flexShrink: 0
+    }
+  }, "\u2191")));
+}
+function Checklist({
+  docs,
+  done,
+  setDone,
+  noteDone,
+  noteOpen
+}) {
+  const checked = docs.filter(d => done[d.id]).length,
+    total = docs.length,
+    pct = Math.round(checked / total * 100);
+  const ring = pct === 100 ? R.gn : pct >= 50 ? R.am : R.el,
+    Circ = 2 * Math.PI * 26;
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 16,
+      background: R.w,
+      border: `1px solid ${R.line}`,
+      borderRadius: 16,
+      padding: 16,
+      marginTop: 14,
+      boxShadow: "0 1px 3px rgba(11,27,63,.05)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "relative",
+      width: 64,
+      height: 64,
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement("svg", {
+    width: "64",
+    height: "64",
+    viewBox: "0 0 64 64"
+  }, /*#__PURE__*/React.createElement("circle", {
+    cx: "32",
+    cy: "32",
+    r: "26",
+    fill: "none",
+    stroke: R.line,
+    strokeWidth: "6"
+  }), /*#__PURE__*/React.createElement("circle", {
+    cx: "32",
+    cy: "32",
+    r: "26",
+    fill: "none",
+    stroke: ring,
+    strokeWidth: "6",
+    strokeLinecap: "round",
+    strokeDasharray: Circ,
+    strokeDashoffset: Circ * (1 - pct / 100),
+    transform: "rotate(-90 32 32)",
+    style: {
+      transition: "stroke-dashoffset .35s"
+    }
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "absolute",
+      inset: 0,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 15,
+      fontWeight: 800,
+      color: R.ink
+    }
+  }, pct, "%")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      fontWeight: 700,
+      color: R.ink
+    }
+  }, checked, " of ", total, " ready"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
+      color: pct === 100 ? R.gn : R.body,
+      marginTop: 3
+    }
+  }, pct === 100 ? "You're all set to file ✓" : "A few more to gather, you're getting there."))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 14,
+      background: R.w,
+      border: `1px solid ${R.line}`,
+      borderRadius: 16,
+      overflow: "hidden",
+      boxShadow: "0 1px 3px rgba(11,27,63,.05)"
+    }
+  }, docs.map((d, i) => {
+    const on = !!done[d.id];
+    return /*#__PURE__*/React.createElement("div", {
+      key: d.id,
+      onClick: () => setDone(s => ({
+        ...s,
+        [d.id]: !s[d.id]
+      })),
+      style: {
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
+        padding: "13px 15px",
+        borderBottom: i < docs.length - 1 ? `1px solid ${R.line}` : "none",
+        cursor: "pointer"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 22,
+        height: 22,
+        borderRadius: 7,
+        flexShrink: 0,
+        border: `2px solid ${on ? R.gn : "#CBD5E1"}`,
+        background: on ? R.gn : "transparent",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        color: "#fff",
+        fontSize: 13
+      }
+    }, on ? "✓" : ""), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 17,
+        width: 22,
+        textAlign: "center",
+        flexShrink: 0,
+        opacity: on ? .45 : 1
+      }
+    }, d.icon), /*#__PURE__*/React.createElement("div", {
+      style: {
+        flex: 1
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 13.5,
+        fontWeight: 600,
+        color: on ? R.mute : R.ink,
+        textDecoration: on ? "line-through" : "none"
+      }
+    }, d.label), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 11,
+        color: R.mute,
+        marginTop: 1
+      }
+    }, d.tip)));
+  })), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 14,
+      background: pct === 100 ? R.gnBg : "#EEF2FE",
+      border: pct === 100 ? "none" : "1px solid #DCE4FD",
+      borderRadius: 16,
+      padding: "13px 16px",
+      fontSize: 12.5,
+      color: pct === 100 ? R.gn : R.body,
+      lineHeight: 1.55,
+      fontWeight: pct === 100 ? 700 : 400
+    }
+  }, pct === 100 ? noteDone : noteOpen));
+}
+function Chooser({
+  onPick,
+  onBack
+}) {
+  const card = {
+    background: R.w,
+    border: `1px solid ${R.line}`,
+    borderRadius: 14,
+    padding: "16px",
+    cursor: "pointer",
+    boxShadow: "0 1px 3px rgba(11,27,63,.05)"
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONT,
+      paddingBottom: 40
+    }
+  }, /*#__PURE__*/React.createElement(BackBar, {
+    onBack: onBack
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "8px 22px 0"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 20,
+      fontWeight: 800,
+      color: R.ink,
+      lineHeight: 1.2
+    }
+  }, "Plan a hospitalisation or claim"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13.5,
+      color: R.body,
+      lineHeight: 1.6,
+      margin: "6px 0 20px"
+    }
+  }, "Has the hospitalisation already happened, or are you still planning it?"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 11
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    onClick: () => onPick("plan"),
+    style: card
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14.5,
+      fontWeight: 700,
+      color: R.ink
+    }
+  }, "\uD83D\uDDD3 I'm still planning it"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
+      color: R.mute,
+      marginTop: 3,
+      lineHeight: 1.45
+    }
+  }, "Check it against your policy and set up cashless approval.")), /*#__PURE__*/React.createElement("div", {
+    onClick: () => onPick("claim"),
+    style: card
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14.5,
+      fontWeight: 700,
+      color: R.ink
+    }
+  }, "\u2705 It's already happened"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
+      color: R.mute,
+      marginTop: 3,
+      lineHeight: 1.45
+    }
+  }, "Gather the papers to get reimbursed.")))));
+}
+function ClaimFlow({
+  data,
+  update,
+  onBack
+}) {
+  const [pick, setPick] = useState(null);
+  const multi = RP.members.length > 1;
+  const member = data.member || (!multi ? RP.members[0] : null);
+  if (!member) {
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: FONT,
+        paddingBottom: 40
+      }
+    }, /*#__PURE__*/React.createElement(BackBar, {
+      onBack: onBack
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        padding: "8px 22px 0"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 20,
+        fontWeight: 800,
+        color: R.ink,
+        lineHeight: 1.2
+      }
+    }, "Build your claim checklist"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 13.5,
+        color: R.body,
+        lineHeight: 1.6,
+        margin: "6px 0 20px"
+      }
+    }, "One quick thing, then the exact papers you need to be reimbursed."), /*#__PURE__*/React.createElement(Q, {
+      label: "Who was treated?",
+      options: RP.members.map(m => ({
+        id: m,
+        label: m
+      })),
+      value: pick,
+      onPick: setPick
+    }), /*#__PURE__*/React.createElement("button", {
+      disabled: !pick,
+      onClick: () => update({
+        member: pick
+      }),
+      style: primaryBtn(!!pick)
+    }, "Build my checklist")));
+  }
+  const docs = claimChecklist();
+  const checked = docs.filter(d => data.done[d.id]).length;
+  const setDone = fn => update(d => ({
+    done: typeof fn === "function" ? fn(d.done) : fn
+  }));
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONT,
+      paddingBottom: 40
+    }
+  }, /*#__PURE__*/React.createElement(BackBar, {
+    onBack: onBack
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "8px 22px 0"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 20,
+      fontWeight: 800,
+      color: R.ink,
+      lineHeight: 1.2
+    }
+  }, "Your claim checklist"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      marginTop: 6
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12.5,
+      color: R.body
+    }
+  }, "For ", member), multi && /*#__PURE__*/React.createElement("span", {
+    onClick: () => update({
+      member: null,
+      done: {}
+    }),
+    style: {
+      fontSize: 12,
+      color: R.el,
+      fontWeight: 700,
+      cursor: "pointer"
+    }
+  }, "Change")), /*#__PURE__*/React.createElement(Checklist, {
+    docs: docs,
+    done: data.done,
+    setDone: setDone,
+    noteDone: "Submit these on the Niva Bupa app within 30 days of discharge for reimbursement.",
+    noteOpen: "\uD83D\uDCA1 Keep every original, reimbursement needs the physical bills, not copies."
+  }), /*#__PURE__*/React.createElement(InlineChat, {
+    ctx: {
+      label: "this claim",
+      system: `Reimbursement claim for ${member}. ${checked}/${docs.length} documents gathered.`,
+      chips: [{
+        q: "How long does reimbursement take?"
+      }, {
+        q: "What if I've lost a bill?"
+      }, {
+        q: "Can I still go cashless?"
+      }]
+    }
+  })));
+}
+function PlanFlow({
+  data,
+  update,
+  onBack,
+  inline
+}) {
+  const [draft, setDraft] = useState(data.intake || {
+    procedure: null,
+    method: null,
+    member: RP.members.length === 1 ? RP.members[0] : null
+  });
+  const proc = draft.procedure ? PROCEDURES.find(p => p.id === draft.procedure) : null;
+  const needMethod = proc && proc.methods;
+  if (!data.intake) {
+    const ready = draft.procedure && draft.member && (!needMethod || draft.method);
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: FONT,
+        paddingBottom: inline ? 16 : 40
+      }
+    }, !inline && /*#__PURE__*/React.createElement(BackBar, {
+      onBack: onBack
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        padding: inline ? "14px 16px 0" : "8px 22px 0"
+      }
+    }, !inline && /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 20,
+        fontWeight: 800,
+        color: R.ink,
+        lineHeight: 1.2
+      }
+    }, "Plan a hospitalisation"), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 13.5,
+        color: R.body,
+        lineHeight: 1.6,
+        margin: inline ? "0 0 16px" : "6px 0 20px"
+      }
+    }, "Tell me what's coming up and I'll check it against your policy, caps, waiting periods, and where to go cashless."), /*#__PURE__*/React.createElement(Q, {
+      label: "What's the procedure?",
+      options: PROCEDURES,
+      value: draft.procedure,
+      onPick: v => setDraft(d => ({
+        ...d,
+        procedure: v,
+        method: null
+      }))
+    }), needMethod && /*#__PURE__*/React.createElement(Q, {
+      label: "Which approach?",
+      options: METHODS,
+      value: draft.method,
+      onPick: v => setDraft(d => ({
+        ...d,
+        method: v
+      }))
+    }), /*#__PURE__*/React.createElement(Q, {
+      label: "Who's it for?",
+      options: RP.members.map(m => ({
+        id: m,
+        label: m
+      })),
+      value: draft.member,
+      onPick: v => setDraft(d => ({
+        ...d,
+        member: v
+      }))
+    }), /*#__PURE__*/React.createElement("button", {
+      disabled: !ready,
+      onClick: () => update({
+        intake: draft
+      }),
+      style: primaryBtn(ready)
+    }, "Make my plan")));
+  }
+  const plan = planFor(data.intake);
+  const vMap = {
+    good: {
+      bg: R.gnBg,
+      c: R.gn,
+      t: "You're well covered for this"
+    },
+    watch: {
+      bg: R.amBg,
+      c: R.am,
+      t: "A couple of things to sort first"
+    },
+    gap: {
+      bg: R.rdBg,
+      c: R.rd,
+      t: "Not covered by this plan"
+    }
+  };
+  const v = vMap[plan.verdict];
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONT,
+      paddingBottom: inline ? 16 : 40
+    }
+  }, !inline && /*#__PURE__*/React.createElement(BackBar, {
+    onBack: onBack
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: inline ? "14px 16px 0" : "8px 22px 0"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: inline ? 16 : 20,
+      fontWeight: 800,
+      color: R.ink,
+      lineHeight: 1.2
+    }
+  }, "Your hospitalisation plan"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 8,
+      marginTop: 6
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12.5,
+      color: R.body
+    }
+  }, plan.robotic ? "Robotic " : "", PROC_LABEL[data.intake.procedure], " \xB7 ", data.intake.member), /*#__PURE__*/React.createElement("span", {
+    onClick: () => update({
+      intake: null,
+      pinned: false
+    }),
+    style: {
+      fontSize: 12,
+      color: R.el,
+      fontWeight: 700,
+      cursor: "pointer"
+    }
+  }, "Change")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: v.bg,
+      borderRadius: 16,
+      padding: "16px",
+      marginTop: 14,
+      textAlign: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 700,
+      letterSpacing: .5,
+      textTransform: "uppercase",
+      color: v.c
+    }
+  }, "What you'd pay"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 30,
+      fontWeight: 800,
+      color: v.c,
+      lineHeight: 1.1,
+      margin: "4px 0 2px"
+    }
+  }, plan.estimate), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
+      color: R.body
+    }
+  }, v.t)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 14
+    }
+  }, plan.findings.map((f, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      gap: 11,
+      background: R.w,
+      border: `1px solid ${R.line}`,
+      borderRadius: 14,
+      padding: "13px 14px",
+      marginBottom: 9,
+      boxShadow: "0 1px 3px rgba(11,27,63,.05)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 17,
+      flexShrink: 0
+    }
+  }, f.icon), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
+      color: R.body,
+      lineHeight: 1.55
+    }
+  }, f.text)))), plan.hospital && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 700,
+      letterSpacing: 1.2,
+      textTransform: "uppercase",
+      color: R.mute,
+      margin: "8px 0 8px"
+    }
+  }, "Where to go (cashless, near you)"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: R.w,
+      border: `1px solid ${R.line}`,
+      borderRadius: 14,
+      padding: "13px 14px",
+      display: "flex",
+      gap: 11,
+      boxShadow: "0 1px 3px rgba(11,27,63,.05)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 18
+    }
+  }, "\uD83C\uDFE5"), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13.5,
+      fontWeight: 700,
+      color: R.ink
+    }
+  }, plan.hospital.name), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      color: R.mute,
+      marginTop: 1
+    }
+  }, plan.hospital.area, " \xB7 ", plan.hospital.km), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      color: R.gn,
+      marginTop: 3,
+      fontWeight: 600
+    }
+  }, plan.hospital.note)))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 700,
+      letterSpacing: 1.2,
+      textTransform: "uppercase",
+      color: R.mute,
+      margin: "16px 0 8px"
+    }
+  }, "Your next steps"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: R.w,
+      border: `1px solid ${R.line}`,
+      borderRadius: 14,
+      padding: "4px 14px",
+      boxShadow: "0 1px 3px rgba(11,27,63,.05)"
+    }
+  }, plan.steps.map((s, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      gap: 11,
+      padding: "11px 0",
+      borderBottom: i < plan.steps.length - 1 ? `1px solid ${R.line}` : "none"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 20,
+      height: 20,
+      borderRadius: "50%",
+      background: "#EEF2FE",
+      color: R.el,
+      fontSize: 11,
+      fontWeight: 800,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      flexShrink: 0
+    }
+  }, i + 1), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
+      color: R.body,
+      lineHeight: 1.5
+    }
+  }, s)))), /*#__PURE__*/React.createElement("button", {
+    onClick: () => update({
+      pinned: !data.pinned
+    }),
+    style: {
+      width: "100%",
+      marginTop: 16,
+      padding: "12px 0",
+      borderRadius: 13,
+      border: `1.5px solid ${data.pinned ? R.gn : R.el}`,
+      background: data.pinned ? R.gnBg : "#fff",
+      color: data.pinned ? R.gn : R.el,
+      fontFamily: FONT,
+      fontWeight: 700,
+      fontSize: 13.5,
+      cursor: "pointer"
+    }
+  }, data.pinned ? "📌 Pinned to your policy ✓" : "📌 Pin this plan to my policy"), !inline && /*#__PURE__*/React.createElement(InlineChat, {
+    ctx: {
+      label: "this plan",
+      system: `Planning ${plan.robotic ? "robotic " : ""}${PROC_LABEL[data.intake.procedure]} for ${data.intake.member}. Estimated cost to user: ${plan.estimate}.`,
+      chips: [{
+        q: "What if I choose the conventional option?"
+      }, {
+        q: "Can the hospital bill more than expected?"
+      }, {
+        q: "How do I start the cashless approval?"
+      }],
+      actions: [{
+        label: data.pinned ? "📌 Pinned" : "📌 Pin this plan",
+        run: () => update({
+          pinned: true
+        })
+      }]
+    }
+  })));
+}
+function CategoryDetail({
+  row,
+  onBack
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONT,
+      paddingBottom: 40
+    }
+  }, /*#__PURE__*/React.createElement(BackBar, {
+    onBack: onBack
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "8px 22px 0"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 46,
+      height: 46,
+      borderRadius: 13,
+      background: "#EEF2FE",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 22
+    }
+  }, row.icon), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 18,
+      fontWeight: 800,
+      color: R.ink,
+      lineHeight: 1.2
+    }
+  }, row.label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      color: R.mute,
+      marginTop: 2
+    }
+  }, row.jargon, " \xB7 ", row.value))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14.5,
+      color: R.body,
+      lineHeight: 1.65
+    }
+  }, row.explain), row.ex && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 16
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 700,
+      letterSpacing: 1.2,
+      textTransform: "uppercase",
+      color: R.mute,
+      marginBottom: 10
+    }
+  }, "For example"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: R.w,
+      border: `1px solid ${R.line}`,
+      borderRadius: 14,
+      padding: 14,
+      boxShadow: "0 1px 3px rgba(11,27,63,.05)"
+    }
+  }, /*#__PURE__*/React.createElement(Example, {
+    ex: row.ex
+  }))), /*#__PURE__*/React.createElement(InlineChat, {
+    ctx: {
+      label: row.label.toLowerCase(),
+      system: `Explaining "${row.label}" (${row.jargon}: ${row.value}).`,
+      chips: [{
+        q: "Show me an example",
+        answer: {
+          text: "Here's how that plays out for you:",
+          ex: row.ex
+        }
+      }, {
+        q: "How does this affect a claim?"
+      }]
+    }
+  })));
+}
+function Tip({
+  text,
+  cta,
+  onAsk
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "#FFF8E7",
+      border: "1px solid #F4E3BC",
+      borderRadius: 14,
+      padding: "13px 14px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 9
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 15
+    }
+  }, "\uD83D\uDCA1"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12.5,
+      color: R.body,
+      lineHeight: 1.55
+    }
+  }, text)), cta && /*#__PURE__*/React.createElement("div", {
+    onClick: () => onAsk && onAsk(cta),
+    style: {
+      marginTop: 10,
+      fontSize: 12,
+      fontWeight: 700,
+      color: R.rl,
+      cursor: "pointer"
+    }
+  }, cta, " \u2192"));
+}
+function InlinePlanner() {
+  const [data, setData] = useState({
+    intake: null,
+    pinned: false
+  });
+  const update = p => setData(s => ({
+    ...s,
+    ...(typeof p === "function" ? p(s) : p)
+  }));
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: R.w,
+      border: `1px solid ${R.line}`,
+      borderRadius: 16,
+      overflow: "hidden",
+      boxShadow: "0 1px 3px rgba(11,27,63,.05)"
+    }
+  }, /*#__PURE__*/React.createElement(PlanFlow, {
+    data: data,
+    update: update,
+    onBack: null,
+    inline: true
+  }));
+}
+function ChatBlock({
+  block,
+  onAsk
+}) {
+  if (block.kind === "tip") return /*#__PURE__*/React.createElement(Tip, _extends({}, block, {
+    onAsk: onAsk
+  }));
+  if (block.kind === "planner") return /*#__PURE__*/React.createElement(InlinePlanner, null);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: R.w,
+      border: `1px solid ${R.line}`,
+      borderRadius: 14,
+      padding: 14,
+      boxShadow: "0 1px 3px rgba(11,27,63,.05)"
+    }
+  }, /*#__PURE__*/React.createElement(Example, {
+    ex: block
+  }));
+}
+function TopicChat({
+  topic,
+  onBack
+}) {
+  const [msgs, setMsgs] = useState([{
+    role: "bot",
+    text: topic.seed.text,
+    blocks: topic.seed.blocks
+  }]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const scroller = useRef(null);
+  useEffect(() => {
+    scroller.current?.scrollTo(0, 99999);
+  }, [msgs, loading]);
+  const push = m => setMsgs(p => [...p, m]);
+  const send = async q => {
+    const question = (q ?? input).trim();
+    if (!question) return;
+    push({
+      role: "user",
+      text: question
+    });
+    setInput("");
+    const routed = topic.route && topic.route(question);
+    if (routed) {
+      push({
+        role: "bot",
+        text: routed.text,
+        blocks: routed.blocks
+      });
+      return;
+    }
+    setLoading(true);
+    try {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          system: topic.system,
+          messages: [{
+            role: "user",
+            content: question
+          }]
+        })
+      });
+      const d = await r.json();
+      push({
+        role: "bot",
+        text: d.content?.map(c => c.text || "").join("") || "This portfolio demo answers the suggested questions. Free typing runs on the live AI model in the app."
+      });
+    } catch {
+      push({
+        role: "bot",
+        text: "This portfolio demo answers the suggested questions. Free typing runs on the live AI model in the app."
+      });
+    }
+    setLoading(false);
+  };
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: "100%",
+      display: "flex",
+      flexDirection: "column",
+      fontFamily: FONT
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+      padding: "10px 18px",
+      borderBottom: `1px solid ${R.line}`,
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    onClick: onBack,
+    style: {
+      width: 32,
+      height: 32,
+      borderRadius: "50%",
+      background: "#EEF1F7",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      color: R.ink,
+      cursor: "pointer"
+    }
+  }, "\u2039"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 15,
+      fontWeight: 700,
+      color: R.ink
+    }
+  }, topic.icon, " ", topic.title)), /*#__PURE__*/React.createElement("div", {
+    ref: scroller,
+    style: {
+      flex: 1,
+      overflowY: "auto",
+      padding: 16
+    }
+  }, msgs.map((m, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      marginBottom: 12
+    }
+  }, m.text && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      justifyContent: m.role === "user" ? "flex-end" : "flex-start"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: "88%",
+      padding: "11px 14px",
+      borderRadius: 16,
+      fontSize: 13.5,
+      lineHeight: 1.55,
+      background: m.role === "user" ? R.el : "#F1F4FA",
+      color: m.role === "user" ? "#fff" : R.ink
+    }
+  }, m.text)), m.blocks && m.blocks.map((b, j) => /*#__PURE__*/React.createElement("div", {
+    key: j,
+    style: {
+      marginTop: 9
+    }
+  }, /*#__PURE__*/React.createElement(ChatBlock, {
+    block: b,
+    onAsk: send
+  }))))), loading && /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: "#F1F4FA",
+      borderRadius: 16,
+      padding: "11px 16px",
+      fontSize: 13,
+      color: R.mute,
+      display: "inline-block"
+    }
+  }, "Thinking\u2026")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flexShrink: 0,
+      borderTop: `1px solid ${R.line}`,
+      background: R.w
+    }
+  }, topic.chips && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 7,
+      overflowX: "auto",
+      padding: "10px 14px 2px"
+    }
+  }, topic.chips.map((c, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    onClick: () => send(c),
+    style: {
+      whiteSpace: "nowrap",
+      fontSize: 12,
+      color: R.rl,
+      background: "#EEF2FE",
+      border: "1px solid #DCE4FD",
+      borderRadius: 16,
+      padding: "7px 12px",
+      cursor: "pointer",
+      fontWeight: 600,
+      flexShrink: 0
+    }
+  }, c))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 9,
+      padding: "8px 14px 16px"
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    value: input,
+    onChange: e => setInput(e.target.value),
+    onKeyDown: e => e.key === "Enter" && send(),
+    placeholder: `Ask anything about ${topic.title.toLowerCase()}…`,
+    style: {
+      flex: 1,
+      padding: "12px 16px",
+      borderRadius: 22,
+      border: `1px solid ${R.line}`,
+      fontSize: 14,
+      fontFamily: FONT,
+      outline: "none"
+    }
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: () => send(),
+    style: {
+      width: 44,
+      height: 44,
+      borderRadius: "50%",
+      background: R.el,
+      border: "none",
+      color: "#fff",
+      fontSize: 18,
+      cursor: "pointer",
+      flexShrink: 0
+    }
+  }, "\u2191"))));
+}
+const TOPIC_COPAY = {
+  icon: "💸",
+  title: "Co-pay",
+  seed: {
+    text: "Co-pay is a fixed share of every approved bill you pay yourself. Yours is 20%, the insurer covers 80%, you cover 20%. Here's how that looks:",
+    blocks: [{
+      kind: "billTable",
+      title: "On a ₹3,00,000 hospital bill",
+      base: 300000,
+      you: 60000,
+      youLabel: "You pay · 20% co-pay",
+      note: "The insurer pays the remaining 80%."
+    }, {
+      kind: "tip",
+      text: "A 20% co-pay adds up on big claims. A top-up plan or a co-pay-waiver add-on can cap what you pay out of pocket.",
+      cta: "How do I reduce it?"
+    }]
+  },
+  chips: ["Show a bigger bill", "Can I reduce my co-pay?", "I've a surgery coming up"],
+  route(q) {
+    const t = q.toLowerCase();
+    if (/plan|surgery|hospital|admit|robotic|knee|operation|procedure|coming up/.test(t)) return {
+      text: "Let's plan it against your policy, fill this in and I'll check the cap, waiting periods and where to go cashless:",
+      blocks: [{
+        kind: "planner"
+      }]
+    };
+    if (/reduce|lower|less|top.?up|waiver|avoid|cap|out.?of.?pocket|too much|save/.test(t)) return {
+      text: "Two common ways to soften a 20% co-pay:",
+      blocks: [{
+        kind: "tip",
+        text: "A top-up plan covers costs above a threshold for a low premium, and some add-ons waive the co-pay after a set age or claim size. Best compared at renewal.",
+        cta: "What top-up suits me?"
+      }]
+    };
+    if (/bigger|larger|more|big|6|six|five|5|lakh|higher|expensive/.test(t)) return {
+      text: "It scales the same way, always 20% of the approved bill:",
+      blocks: [{
+        kind: "billTable",
+        title: "On a ₹6,00,000 hospital bill",
+        base: 600000,
+        you: 120000,
+        youLabel: "You pay · 20% co-pay",
+        note: "The bigger the bill, the bigger your 20% share."
+      }]
+    };
+    return null;
+  },
+  system: `You are CoverSure's KYP assistant explaining CO-PAY for ${RP.holder}'s ${RP.insurer} ${RP.product}. The co-pay is 20% of every approved bill (insurer pays 80%). Sum insured ₹10L. Keep answers to co-pay unless asked otherwise. Plain warm English, 2-4 sentences, with a rupee example.`
+};
+const TOPIC_ROOM = {
+  icon: "🛏",
+  title: "Room rent",
+  seed: {
+    text: "You can choose any room, single, deluxe, suite, with no cap. Most plans limit your room to 1–2% of your sum insured per day, and a pricier room quietly shrinks the payout on your *entire* bill. You don't have that trap.",
+    blocks: [{
+      kind: "compare",
+      rows: [{
+        ok: false,
+        label: "A plan with 1% room cap (₹10,000/day cap)",
+        text: "You pick a ₹15,000 room → insurer pays only 67% of your surgeon, ICU and lab fees too, not just the room difference."
+      }, {
+        ok: true,
+        label: "Your plan, any room, no cap",
+        text: "Pick any room. No proportionate deduction, ever."
+      }]
+    }]
+  },
+  chips: ["What is proportionate deduction?", "Which room should I pick?", "I'm planning a surgery"],
+  route(q) {
+    const t = q.toLowerCase();
+    if (/plan|surgery|hospital|admit|procedure|operation|coming up|robotic|knee/.test(t)) return {
+      text: "Let's plan it, fill this in and I'll check your policy:",
+      blocks: [{
+        kind: "planner"
+      }]
+    };
+    if (/proportionate|proportion|whole bill|whole|all charges|linked|everything/.test(t)) return {
+      text: "Here's what proportionate deduction means in numbers:",
+      blocks: [{
+        kind: "compare",
+        rows: [{
+          ok: false,
+          label: "Room above cap → full bill shrinks",
+          text: "If your room costs 1.5× the cap, the insurer pays only 1/1.5 = 67% of every linked charge, surgeon, nursing, tests, drugs."
+        }, {
+          ok: true,
+          label: "Your plan",
+          text: "No cap, so this cut never applies to your bills."
+        }]
+      }]
+    };
+    if (/pick|choose|best|which|single|deluxe|suite|private/.test(t)) return {
+      text: "Since you have no room cap, the choice is purely personal comfort.",
+      blocks: [{
+        kind: "tip",
+        text: "Private rooms tend to mean fewer infections, better rest, and a smoother discharge. With no room limit, the insurance maths doesn't change, only the room rate you pay if any non-covered portion exists."
+      }]
+    };
+    return null;
+  },
+  system: `You are CoverSure's KYP assistant explaining ROOM RENT for ${RP.holder}'s ${RP.insurer} policy. Any room, no cap, so no proportionate deduction ever. Sum insured ₹10L. Keep answers focused on room choices and their billing implications. Plain warm English, 2-4 sentences, rupee example when helpful.`
+};
+const TOPIC_WAITING = {
+  icon: "⏳",
+  title: "Waiting periods",
+  seed: {
+    text: `A few planned treatments can't be claimed until ${RP.waitingClears}, about ${RP.waitingMonthsLeft} months away. Until then, those bills are yours. Accidents and emergencies are covered from day one.`,
+    blocks: [{
+      kind: "timeline",
+      nodes: [{
+        t: "Today",
+        sub: "Day 1 cover: accidents & emergencies"
+      }, {
+        t: RP.waitingClears,
+        sub: "Listed treatments become claimable"
+      }],
+      chips: RP.waitingConditions
+    }, {
+      kind: "tip",
+      text: "If you need one of these soon, it's worth comparing cashless hospitals that can advise on timing, or checking whether a gap cover applies.",
+      cta: "I need a procedure soon"
+    }]
+  },
+  chips: ["Is knee surgery covered yet?", "What about emergencies?", "I need a procedure soon"],
+  route(q) {
+    const t = q.toLowerCase();
+    if (/plan|surgery|hospital|procedure|coming up|soon|schedule|arrange/.test(t)) return {
+      text: "Let's check if it's claimable and plan it:",
+      blocks: [{
+        kind: "planner"
+      }]
+    };
+    if (/emergency|accident|trauma|urgent|acute/.test(t)) return {
+      text: "Emergencies and accidents are covered from day one, no waiting period.",
+      blocks: [{
+        kind: "covered",
+        ok: true,
+        text: "Accident or emergency? Covered immediately from policy start, regardless of the waiting period."
+      }]
+    };
+    if (/knee|cataract|hernia|piles|pcod|kidney|gall|stones/.test(t)) return {
+      text: `Not claimable until ${RP.waitingClears}. If it's urgent, you'd need to self-pay for now.`,
+      blocks: [{
+        kind: "tip",
+        text: `${RP.waitingMonthsLeft} months remain. Planning it after ${RP.waitingClears} brings it fully within your ₹10L cover.`
+      }]
+    };
+    return null;
+  },
+  system: `You are CoverSure's KYP assistant explaining WAITING PERIODS for ${RP.holder}'s ${RP.insurer} policy. 24-month waiting for ${RP.waitingConditions.join(", ")}, clears ${RP.waitingClears}. Accidents/emergencies covered from day 1. Plain warm English, 2-4 sentences.`
+};
+const TOPIC_SUBLIMIT = {
+  icon: "📊",
+  title: "Sub-limits",
+  seed: {
+    text: "Most treatments use your full ₹10L cover. But robotic surgery is capped at ₹1 lakh, anything above that is yours. Cancer and cardiac robotic surgeries are exempt and get the full cover.",
+    blocks: [{
+      kind: "billTable",
+      title: "A typical ₹4,00,000 robotic surgery",
+      base: 400000,
+      you: 300000,
+      youLabel: "You pay · above the ₹1L cap",
+      note: "Policy pays ₹1L; remaining ₹3L is yours. Cancer & cardiac robotic are exempt, full ₹10L."
+    }, {
+      kind: "tip",
+      text: "Conventional (non-robotic) surgery uses the full ₹10L, worth discussing with your surgeon if the cap is a concern.",
+      cta: "Plan my surgery"
+    }]
+  },
+  chips: ["Is cardiac robotic covered in full?", "What about conventional surgery?", "Plan my surgery"],
+  route(q) {
+    const t = q.toLowerCase();
+    if (/plan|hospital|coming up|procedure|admit|arrange|schedule/.test(t)) return {
+      text: "Let's plan it and check the exact cap impact:",
+      blocks: [{
+        kind: "planner"
+      }]
+    };
+    if (/cardiac|heart|cancer|prostrate|prostatectomy|exempt/.test(t)) return {
+      text: "Yes, those three are exempt from the ₹1L cap:",
+      blocks: [{
+        kind: "covered",
+        ok: true,
+        text: "Cancer surgeries, cardiac robotic and radical prostatectomy get your full ₹10L cover, no cap."
+      }]
+    };
+    if (/conventional|open|non.?robotic|normal|without robot/.test(t)) return {
+      text: "Conventional surgery has no sub-limit, it uses the full cover:",
+      blocks: [{
+        kind: "covered",
+        ok: true,
+        text: "Conventional/open surgery → full ₹10L, no sub-limit."
+      }]
+    };
+    return null;
+  },
+  system: `You are CoverSure's KYP assistant explaining SUB-LIMITS for ${RP.holder}'s ${RP.insurer} policy. Robotic surgery capped at ₹1L (cancer/cardiac robotic exempt). All other treatments use full ₹10L. Plain warm English, 2-4 sentences, rupee example.`
+};
+const TOPIC_SI = {
+  icon: "🛡️",
+  title: "Total cover",
+  seed: {
+    text: `Your cover is ₹10 lakh, shared across the three of you. It grows every claim-free year via Booster+, and if it runs out, unlimited restoration tops it back up, even for the same illness.`,
+    blocks: [{
+      kind: "stat",
+      value: "₹10L → ₹1Cr",
+      note: "Booster+ adds a bonus each clean year until you reach ₹1 crore."
+    }, {
+      kind: "compare",
+      rows: [{
+        ok: true,
+        label: "Claim-free year",
+        text: "Cover grows, you don't need to do anything."
+      }, {
+        ok: true,
+        label: "Cover runs out mid-year",
+        text: "Unlimited restoration refills it, same person, same illness."
+      }]
+    }]
+  },
+  chips: ["How fast does it grow?", "What if two people claim the same year?", "Is ₹10L enough?"],
+  route(q) {
+    const t = q.toLowerCase();
+    if (/enough|adequate|sufficient|is it ok|should i increase|top.?up|more cover/.test(t)) return {
+      text: "Whether ₹10L is enough depends on your city and typical procedure costs:",
+      blocks: [{
+        kind: "tip",
+        text: "A major surgery in a metro private hospital can run ₹5–12L. Your restoration means the pool refills, but a super top-up plan is worth considering for very expensive planned procedures."
+      }]
+    };
+    if (/grow|booster|increase|add|bonus|how much/.test(t)) return {
+      text: "Booster+ grows your cover by 50% every claim-free year:",
+      blocks: [{
+        kind: "compare",
+        rows: [{
+          ok: true,
+          label: "Year 1 (no claim)",
+          text: "₹10L → ₹15L"
+        }, {
+          ok: true,
+          label: "Year 2 (no claim)",
+          text: "₹15L → ₹22.5L, and so on up to ₹1Cr"
+        }]
+      }]
+    };
+    if (/restoration|refill|run out|exhaust|use up|both|two/.test(t)) return {
+      text: "Restoration kicks in the moment your cover is exhausted:",
+      blocks: [{
+        kind: "covered",
+        ok: true,
+        text: "Unlimited restoration, refills your ₹10L any number of times, for the same or different member, same or different illness."
+      }]
+    };
+    return null;
+  },
+  system: `You are CoverSure's KYP assistant explaining TOTAL COVER for ${RP.holder}'s ${RP.insurer} policy. ₹10L sum insured, Booster+ grows it towards ₹1Cr, unlimited restoration. Plain warm English, 2-4 sentences.`
+};
+const TOPIC_MAP = {
+  copay: TOPIC_COPAY,
+  room: TOPIC_ROOM,
+  waiting: TOPIC_WAITING,
+  sublimit: TOPIC_SUBLIMIT,
+  si: TOPIC_SI
+};
+function Typewriter() {
+  const phrases = ["will my policy cover cancer?", "can I get a private room?", "is my daughter's surgery covered?", "what's not covered?", "when can I claim cataract?"];
+  const [pi, setPi] = useState(0),
+    [txt, setTxt] = useState(""),
+    [del, setDel] = useState(false);
+  useEffect(() => {
+    const full = phrases[pi];
+    let t;
+    if (!del && txt.length < full.length) t = setTimeout(() => setTxt(full.slice(0, txt.length + 1)), 55);else if (!del && txt.length === full.length) t = setTimeout(() => setDel(true), 1400);else if (del && txt.length > 0) t = setTimeout(() => setTxt(full.slice(0, txt.length - 1)), 28);else {
+      setDel(false);
+      setPi((pi + 1) % phrases.length);
+    }
+    return () => clearTimeout(t);
+  }, [txt, del, pi]);
+  return /*#__PURE__*/React.createElement("span", {
+    style: {
+      color: R.mute
+    }
+  }, txt, /*#__PURE__*/React.createElement("span", {
+    style: {
+      borderLeft: `1.5px solid ${R.el}`,
+      marginLeft: 1,
+      animation: "blink 1s step-end infinite"
+    }
+  }));
+}
+const HOME_CHIPS = [{
+  label: "🏥 I'm getting admitted soon",
+  q: "I'm going to be hospitalised soon, what should I do and check first?"
+}, {
+  label: "🧾 I need to make a claim",
+  q: "I've been discharged and want to claim, what documents do I need?"
+}, {
+  label: "🔪 My surgery is robotic",
+  q: "My doctor has recommended robotic surgery, how much will my policy cover?"
+}, {
+  label: "⏳ Is my condition covered yet?",
+  q: "I have a planned procedure, is it out of the waiting period yet?"
+}, {
+  label: "💸 How much will I pay?",
+  q: "If my hospital bill is ₹5 lakh, how much would I actually have to pay out of pocket?"
+}, {
+  label: "🦷 Does it cover dental or OPD?",
+  q: "Are dental treatment and regular doctor visits covered?"
+}];
+function HomeChat({
+  seed,
+  onClose
+}) {
+  const [msgs, setMsgs] = useState([{
+    role: "bot",
+    text: `Hi ${RP.holder}, ask me anything about your ${RP.insurer} cover, in plain words.`
+  }]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const scroller = useRef(null);
+  const hasAsked = msgs.length > 1;
+  useEffect(() => {
+    scroller.current?.scrollTo(0, 99999);
+  }, [msgs, loading]);
+  const ask = async q => {
+    const question = (q ?? input).trim();
+    if (!question) return;
+    setMsgs(p => [...p, {
+      role: "user",
+      text: question
+    }]);
+    setInput("");
+    setLoading(true);
+    try {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          system: `You are CoverSure's KYP assistant for ${RP.holder}'s ${RP.insurer} ${RP.product}. ₹10L cover growing to ₹1Cr, any room, 20% co-pay, robotic sub-limit ₹1L (cancer/cardiac exempt), 24-month waiting clearing 2 Jul 2026, consumables covered, unlimited restoration, no OPD/maternity/abroad. On the customer's side, plain warm English, 3-5 sentences.`,
+          messages: [{
+            role: "user",
+            content: question
+          }]
+        })
+      });
+      const d = await r.json();
+      setMsgs(p => [...p, {
+        role: "bot",
+        text: d.content?.map(c => c.text || "").join("") || "This portfolio demo answers the suggested questions. Free typing runs on the live AI model in the app."
+      }]);
+    } catch {
+      setMsgs(p => [...p, {
+        role: "bot",
+        text: "This portfolio demo answers the suggested questions. Free typing runs on the live AI model in the app."
+      }]);
+    }
+    setLoading(false);
+  };
+  useEffect(() => {
+    if (seed) ask(seed);
+  }, []);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      position: "absolute",
+      inset: 0,
+      zIndex: 50,
+      background: R.bg,
+      display: "flex",
+      flexDirection: "column",
+      fontFamily: FONT
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+      padding: "12px 18px",
+      background: R.w,
+      borderBottom: `1px solid ${R.line}`,
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    onClick: onClose,
+    style: {
+      width: 32,
+      height: 32,
+      borderRadius: "50%",
+      background: "#EEF1F7",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      color: R.ink,
+      cursor: "pointer",
+      flexShrink: 0
+    }
+  }, "\u2039"), /*#__PURE__*/React.createElement("img", {
+    src: BOT_ICON,
+    style: {
+      width: 32,
+      height: 32,
+      objectFit: "contain"
+    }
+  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14.5,
+      fontWeight: 700,
+      color: R.ink
+    }
+  }, "Ask your policy"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: R.gn,
+      fontWeight: 600
+    }
+  }, "\u25CF Online"))), /*#__PURE__*/React.createElement("div", {
+    ref: scroller,
+    style: {
+      flex: 1,
+      overflowY: "auto",
+      padding: "16px 16px 8px"
+    }
+  }, msgs.map((m, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    style: {
+      display: "flex",
+      justifyContent: m.role === "user" ? "flex-end" : "flex-start",
+      marginBottom: 12,
+      alignItems: "flex-end",
+      gap: 8
+    }
+  }, m.role === "bot" && /*#__PURE__*/React.createElement("img", {
+    src: BOT_ICON,
+    style: {
+      width: 26,
+      height: 26,
+      objectFit: "contain",
+      flexShrink: 0,
+      marginBottom: 2
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      maxWidth: "80%",
+      padding: "11px 14px",
+      borderRadius: m.role === "user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
+      fontSize: 13.5,
+      lineHeight: 1.6,
+      background: m.role === "user" ? R.el : R.w,
+      color: m.role === "user" ? "#fff" : R.ink,
+      boxShadow: m.role === "bot" ? "0 1px 3px rgba(11,27,63,.08)" : "none"
+    }
+  }, m.text))), !hasAsked && /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 4
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 700,
+      letterSpacing: 1.1,
+      textTransform: "uppercase",
+      color: R.mute,
+      marginBottom: 10
+    }
+  }, "Common situations"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      flexDirection: "column",
+      gap: 8
+    }
+  }, HOME_CHIPS.map((c, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    onClick: () => ask(c.q),
+    style: {
+      padding: "11px 14px",
+      borderRadius: 14,
+      border: `1px solid ${R.line}`,
+      background: R.w,
+      cursor: "pointer",
+      fontSize: 13.5,
+      fontWeight: 600,
+      color: R.ink,
+      boxShadow: "0 1px 3px rgba(11,27,63,.05)"
+    }
+  }, c.label)))), loading && /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "flex-end",
+      gap: 8,
+      marginBottom: 12
+    }
+  }, /*#__PURE__*/React.createElement("img", {
+    src: BOT_ICON,
+    style: {
+      width: 26,
+      height: 26,
+      objectFit: "contain",
+      flexShrink: 0
+    }
+  }), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: R.w,
+      borderRadius: "16px 16px 16px 4px",
+      padding: "11px 16px",
+      fontSize: 13,
+      color: R.mute,
+      boxShadow: "0 1px 3px rgba(11,27,63,.08)"
+    }
+  }, "Thinking\u2026"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flexShrink: 0,
+      background: R.w,
+      borderTop: `1px solid ${R.line}`,
+      padding: "10px 14px 18px",
+      display: "flex",
+      gap: 9,
+      alignItems: "center"
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    value: input,
+    onChange: e => setInput(e.target.value),
+    onKeyDown: e => e.key === "Enter" && ask(),
+    placeholder: "Type your question\u2026",
+    style: {
+      flex: 1,
+      padding: "12px 16px",
+      borderRadius: 22,
+      border: `1px solid ${R.line}`,
+      fontSize: 14,
+      fontFamily: FONT,
+      outline: "none",
+      background: R.bg
+    }
+  }), /*#__PURE__*/React.createElement("button", {
+    onClick: () => ask(),
+    style: {
+      width: 44,
+      height: 44,
+      borderRadius: "50%",
+      background: R.el,
+      border: "none",
+      color: "#fff",
+      fontSize: 18,
+      cursor: "pointer",
+      flexShrink: 0
+    }
+  }, "\u2191")));
+}
+const RDOT = {
+  good: R.gn,
+  watch: R.am,
+  gap: R.mute
+};
+function StructRow({
+  r,
+  onOpen
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    onClick: () => onOpen(r),
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 13,
+      padding: "13px 16px",
+      borderBottom: `1px solid ${R.line}`,
+      cursor: "pointer"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 22,
+      fontSize: 17,
+      textAlign: "center",
+      flexShrink: 0
+    }
+  }, r.icon), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13.5,
+      fontWeight: 600,
+      color: R.ink
+    }
+  }, r.label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      color: R.mute
+    }
+  }, r.jargon)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      gap: 7
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 7,
+      height: 7,
+      borderRadius: "50%",
+      background: RDOT[r.status]
+    }
+  }), /*#__PURE__*/React.createElement("span", {
+    style: {
+      fontSize: 12.5,
+      color: r.status === "gap" ? R.mute : R.body,
+      fontWeight: 600,
+      whiteSpace: "nowrap"
+    }
+  }, r.value)));
+}
+function Group({
+  g,
+  openByDefault,
+  onOpen
+}) {
+  const [open, setOpen] = useState(openByDefault);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginBottom: 18
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 13,
+      fontWeight: 700,
+      color: R.ink,
+      marginBottom: 8,
+      paddingLeft: 2
+    }
+  }, g.label), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: R.w,
+      borderRadius: 16,
+      border: `1px solid ${R.line}`,
+      overflow: "hidden",
+      boxShadow: "0 1px 3px rgba(11,27,63,.05)"
+    }
+  }, g.rows.map(r => /*#__PURE__*/React.createElement(StructRow, {
+    key: r.id,
+    r: r,
+    onOpen: onOpen
+  }))));
+}
+function RedesignHome({
+  onOpenChat
+}) {
+  const [tab, setTab] = useState("kyp");
+  const H = typeof location !== 'undefined' ? location.hash.slice(1) : '';
+  const [detail, setDetail] = useState(() => {
+    const m = {
+      copay: 'copay',
+      room: 'room',
+      waiting: 'waiting',
+      sublimit: 'sublimit'
+    };
+    return m[H] ? findRow(m[H]) : null;
+  });
+  const [flows, setFlows] = useState({
+    claim: {
+      member: null,
+      done: {}
+    },
+    plan: {
+      intake: null,
+      pinned: false
+    }
+  });
+  const [openFlow, setOpenFlow] = useState(() => H === 'plan' ? 'plan' : H === 'claim' ? 'choose' : null); // null | 'choose' | 'claim' | 'plan'
+  const setFlow = (key, patch) => setFlows(s => ({
+    ...s,
+    [key]: {
+      ...s[key],
+      ...(typeof patch === "function" ? patch(s[key]) : patch)
+    }
+  }));
+  if (detail) {
+    const topic = TOPIC_MAP[detail.id];
+    if (topic) return /*#__PURE__*/React.createElement("div", {
+      style: {
+        height: "100%"
+      }
+    }, /*#__PURE__*/React.createElement(TopicChat, {
+      topic: topic,
+      onBack: () => setDetail(null)
+    }));
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        height: "100%",
+        overflowY: "auto"
+      }
+    }, /*#__PURE__*/React.createElement(CategoryDetail, {
+      row: detail,
+      onBack: () => setDetail(null)
+    }));
+  }
+  if (openFlow === "choose") return /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: "100%",
+      overflowY: "auto"
+    }
+  }, /*#__PURE__*/React.createElement(Chooser, {
+    onPick: k => setOpenFlow(k),
+    onBack: () => setOpenFlow(null)
+  }));
+  if (openFlow === "claim") return /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: "100%",
+      overflowY: "auto"
+    }
+  }, /*#__PURE__*/React.createElement(ClaimFlow, {
+    data: flows.claim,
+    update: p => setFlow("claim", p),
+    onBack: () => setOpenFlow(null)
+  }));
+  if (openFlow === "plan") return /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: "100%",
+      overflowY: "auto"
+    }
+  }, /*#__PURE__*/React.createElement(PlanFlow, {
+    data: flows.plan,
+    update: p => setFlow("plan", p),
+    onBack: () => setOpenFlow(null)
+  }));
+  const claimStarted = !!flows.claim.member;
+  const planStarted = !!flows.plan.intake;
+  const TILES = [{
+    icon: "🛏",
+    v: "Any room",
+    l: "Room",
+    row: findRow("room")
+  }, {
+    icon: "💸",
+    v: "20%",
+    l: "Co-pay",
+    row: findRow("copay")
+  }, {
+    icon: "👨‍👩‍👧",
+    v: "3",
+    l: "Members",
+    row: {
+      id: "members",
+      icon: "👨‍👩‍👧",
+      label: "Members on this policy",
+      jargon: "Family floater",
+      value: "3 people",
+      explain: "Ritesh, Priya and Vidhi share one ₹10 lakh cover. A large claim by one reduces what's left for the others that year, until restoration tops it back up.",
+      ex: {
+        kind: "stat",
+        value: "3",
+        note: "Ritesh, Priya & Vidhi, one shared ₹10L, with unlimited restoration if it runs low."
+      }
+    }
+  }, {
+    icon: "📋",
+    v: "0",
+    l: "Claims",
+    row: {
+      id: "claims0",
+      icon: "📋",
+      label: "Claims this year",
+      jargon: "Claim history",
+      value: "0",
+      explain: "You haven't claimed this year. Staying claim-free grows your cover via Booster+, towards ₹1 crore.",
+      ex: {
+        kind: "stat",
+        value: "0",
+        note: "claim-free this year, each clean year adds a bonus on top of your ₹10L."
+      }
+    }
+  }];
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontFamily: FONT,
+      paddingBottom: 36,
+      position: "relative"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: "8px 18px 2px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 32,
+      height: 32,
+      borderRadius: "50%",
+      background: "#EEF1F7",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      color: R.ink
+    }
+  }, "\u2039"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      textAlign: "center"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 14,
+      fontWeight: 700,
+      color: R.ink
+    }
+  }, RP.insurer, " \xB7 ", RP.product), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10.5,
+      color: R.mute
+    }
+  }, RP.variant, " \xB7 ", RP.type, " \xB7 ", rINR(RP.si))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 32,
+      height: 32,
+      borderRadius: "50%",
+      background: R.rdBg,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 14
+    }
+  }, "\uD83D\uDE91"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      width: 32,
+      height: 32,
+      borderRadius: "50%",
+      background: "#EEF1F7",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 13
+    }
+  }, "\u2197"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      gap: 24,
+      padding: "10px 22px 0",
+      borderBottom: `1px solid ${R.line}`
+    }
+  }, [["details", "Policy details"], ["kyp", "Know your policy"]].map(([id, lbl]) => /*#__PURE__*/React.createElement("div", {
+    key: id,
+    onClick: () => setTab(id),
+    style: {
+      paddingBottom: 12,
+      fontSize: 14.5,
+      fontWeight: 700,
+      color: tab === id ? R.mn : R.mute,
+      borderBottom: `2.5px solid ${tab === id ? R.mn : "transparent"}`,
+      cursor: "pointer"
+    }
+  }, lbl))), tab === "details" ? /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "40px 24px",
+      textAlign: "center",
+      color: R.mute,
+      fontSize: 13.5,
+      lineHeight: 1.6
+    }
+  }, "The full schedule lives here, members, premium breakup, documents.", /*#__PURE__*/React.createElement("div", {
+    style: {
+      marginTop: 6,
+      color: R.body
+    }
+  }, "We're redesigning the ", /*#__PURE__*/React.createElement("b", null, "Know your policy"), " tab.")) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "20px 22px 6px"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 22,
+      fontWeight: 800,
+      color: R.ink,
+      lineHeight: 1.2,
+      letterSpacing: -.2
+    }
+  }, "Ask anything about", /*#__PURE__*/React.createElement("br", null), "your policy"), /*#__PURE__*/React.createElement("div", {
+    onClick: () => onOpenChat(""),
+    style: {
+      marginTop: 14,
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+      background: R.w,
+      border: `1.5px solid ${R.el}`,
+      borderRadius: 26,
+      padding: "14px 18px",
+      cursor: "text",
+      boxShadow: "0 4px 18px rgba(30,86,255,.12)",
+      minHeight: 22
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    style: {
+      flex: 1,
+      fontSize: 15,
+      overflow: "hidden",
+      whiteSpace: "nowrap"
+    }
+  }, /*#__PURE__*/React.createElement(Typewriter, null)), /*#__PURE__*/React.createElement("span", {
+    style: {
+      width: 30,
+      height: 30,
+      borderRadius: "50%",
+      background: R.el,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      color: "#fff",
+      fontSize: 15,
+      flexShrink: 0
+    }
+  }, "\u2191"))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "16px 22px 0"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11,
+      fontWeight: 700,
+      letterSpacing: 1.2,
+      textTransform: "uppercase",
+      color: R.mute,
+      marginBottom: 8
+    }
+  }, "Your cover at a glance"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      background: R.w,
+      border: `1px solid ${R.line}`,
+      borderRadius: 16,
+      padding: "14px 14px 10px",
+      boxShadow: "0 1px 3px rgba(11,27,63,.05)"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "flex",
+      alignItems: "flex-end",
+      justifyContent: "space-between",
+      padding: "0 2px 12px",
+      borderBottom: `1px solid ${R.line}`
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 10,
+      color: R.mute,
+      fontWeight: 700,
+      textTransform: "uppercase",
+      letterSpacing: .5
+    }
+  }, "Total cover"), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 26,
+      fontWeight: 800,
+      color: R.mn,
+      lineHeight: 1.1,
+      marginTop: 2
+    }
+  }, "\u20B910 Lakh")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 11.5,
+      color: R.gn,
+      fontWeight: 700,
+      textAlign: "right",
+      lineHeight: 1.3
+    }
+  }, "\u2197 grows to", /*#__PURE__*/React.createElement("br", null), "\u20B91 Crore")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      display: "grid",
+      gridTemplateColumns: "repeat(4,1fr)",
+      gap: 6,
+      marginTop: 12
+    }
+  }, TILES.map((t, i) => /*#__PURE__*/React.createElement("div", {
+    key: i,
+    onClick: () => setDetail(t.row),
+    style: {
+      textAlign: "center",
+      padding: "8px 4px",
+      background: R.bg,
+      borderRadius: 10,
+      cursor: "pointer"
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 16
+    }
+  }, t.icon), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 12,
+      fontWeight: 700,
+      color: R.ink,
+      marginTop: 3
+    }
+  }, t.v), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 9.5,
+      color: R.mute,
+      marginTop: 1
+    }
+  }, t.l)))))), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "18px 22px 0"
+    }
+  }, (() => {
+    const open = () => setOpenFlow(planStarted && !claimStarted ? "plan" : claimStarted ? "claim" : "choose");
+    let title = "Plan a hospitalisation or claim",
+      icon = "🏥",
+      right = /*#__PURE__*/React.createElement("div", {
+        style: {
+          fontSize: 22,
+          color: R.mint
+        }
+      }, "\u2192"),
+      bar = null;
+    if (claimStarted) {
+      const docs = claimChecklist(),
+        checked = docs.filter(d => flows.claim.done[d.id]).length,
+        total = docs.length,
+        pct = Math.round(checked / total * 100);
+      title = "Your claim checklist";
+      icon = pct === 100 ? "✅" : "🧾";
+      bar = pct;
+      right = /*#__PURE__*/React.createElement("span", {
+        style: {
+          fontSize: 15,
+          fontWeight: 800,
+          color: R.mint
+        }
+      }, checked, "/", total);
+    } else if (planStarted) {
+      const plan = planFor(flows.plan.intake);
+      title = flows.plan.pinned ? "📌 Your hospitalisation plan" : "Your hospitalisation plan";
+      icon = plan.verdict === "good" ? "✅" : "🗓";
+      right = /*#__PURE__*/React.createElement("span", {
+        style: {
+          fontSize: 12,
+          fontWeight: 800,
+          color: plan.verdict === "gap" ? "#FF9B9B" : R.mint
+        }
+      }, plan.verdict === "gap" ? "Review" : "Ready ✓");
+    }
+    return /*#__PURE__*/React.createElement("div", {
+      onClick: open,
+      style: {
+        background: "linear-gradient(135deg,#001965,#0A2DA0)",
+        borderRadius: 20,
+        padding: "18px",
+        boxShadow: "0 8px 24px rgba(0,25,101,.28)",
+        cursor: "pointer"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "flex-start"
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 44,
+        height: 44,
+        borderRadius: 13,
+        background: "rgba(162,250,163,.18)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontSize: 22
+      }
+    }, icon), right), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontSize: 17,
+        fontWeight: 800,
+        color: "#fff",
+        lineHeight: 1.25,
+        marginTop: 14
+      }
+    }, title), bar !== null && /*#__PURE__*/React.createElement("div", {
+      style: {
+        height: 6,
+        background: "rgba(255,255,255,.16)",
+        borderRadius: 6,
+        overflow: "hidden",
+        marginTop: 13
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: `${bar}%`,
+        height: "100%",
+        background: R.mint,
+        borderRadius: 6,
+        transition: "width .3s"
+      }
+    })));
+  })()), /*#__PURE__*/React.createElement("div", {
+    style: {
+      padding: "20px 22px 0"
+    }
+  }, PARTS.map((g, i) => /*#__PURE__*/React.createElement(Group, {
+    key: g.key,
+    g: g,
+    openByDefault: i < 2,
+    onOpen: setDetail
+  })))));
+}
+function App() {
+  const [chatSeed, setChatSeed] = useState(location.hash === "#chat" ? "" : null);
+  return /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: "100vh",
+      display: "flex",
+      flexDirection: "column",
+      background: R.bg,
+      position: "relative",
+      overflow: "hidden",
+      fontFamily: FONT
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      height: 34,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: "0 22px",
+      fontSize: 13,
+      fontWeight: 700,
+      color: R.ink,
+      flexShrink: 0
+    }
+  }, /*#__PURE__*/React.createElement("span", null, "9:41"), /*#__PURE__*/React.createElement("span", {
+    style: {
+      letterSpacing: 2,
+      fontSize: 10
+    }
+  }, "\u25CF\u25CF\u25CF \u25AE")), /*#__PURE__*/React.createElement("div", {
+    style: {
+      flex: 1,
+      overflowY: "auto",
+      position: "relative"
+    }
+  }, /*#__PURE__*/React.createElement(RedesignHome, {
+    onOpenChat: s => setChatSeed(s ?? "")
+  })), chatSeed !== null && /*#__PURE__*/React.createElement(HomeChat, {
+    seed: chatSeed || undefined,
+    onClose: () => setChatSeed(null)
+  }));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(/*#__PURE__*/React.createElement(App, null));</script></body></html>

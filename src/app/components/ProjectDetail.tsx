@@ -5,6 +5,7 @@ import { CoverSureDetail } from './CoverSureDetail';
 import { CoverSureDetailRestructured } from './CoverSureDetailRestructured';
 import { NykaaDetailRestructured } from './NykaaDetailRestructured';
 import { VIMMFrameworkCaseStudy } from './VIMMFrameworkCaseStudy';
+import { KYPCaseStudy } from './KYPCaseStudy';
 
 interface ProjectDetailProps {
   project: {
@@ -115,6 +116,11 @@ export function ProjectDetail({ project, nextProject, onClose, onNextProject }: 
   // NOW we can do conditional returns after all hooks are called
   
   // For CoverSure and Nykaa - use the editorial detail view with sticky nav
+  // Know Your Policy AI assistant: its own page with live prototype phones
+  if (project && (project as any).isKYP) {
+    return <KYPCaseStudy project={project} onClose={onClose} />;
+  }
+
   if (project && project.isNewFormat) {
     // Check if this is the CoverSure project (by checking isRestructured flag or company name)
     if (project.company === 'CoverSure' || project.isRestructured) {

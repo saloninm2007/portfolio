@@ -6,8 +6,20 @@ import { ProjectDetail } from './ProjectDetail';
 import CoverSureDetailPage from '@/imports/Container-59-2617';
 import coverSureThumbnail from 'figma:asset/cf86cedfb8b910f631b334e8e98d8c9b73185391.png';
 import nykaaThumbnail from 'figma:asset/3e5d04adff641e6d2cc881dde4324f4886ef7aa7.png';
+import kypThumbnail from '@/assets/kyp-cover.jpg';
 
 const projects = [
+  {
+    title: 'Designing an AI that explains your insurance',
+    company: 'CoverSure',
+    cardKey: 'KYP',
+    year: '2026',
+    category: 'B2C | InsureTech · AI',
+    description: 'An AI assistant grounded in your own policy that answers with real UI. Live prototype, ready to test.',
+    image: kypThumbnail,
+    isNewFormat: true,
+    isKYP: true,
+  },
   {
     title: 'How homepage clarity fixed a Day 1–5 uninstall problem',
     company: 'CoverSure',
@@ -296,6 +308,11 @@ type Project = typeof projects[0];
 
 // Short display copy for each case study card (keyed by company)
 const CARD_COPY: Record<string, { name: string; challenge: string; focus: string }> = {
+  KYP: {
+    name: 'CoverSure AI',
+    challenge: 'People had their whole policy in the app, yet found out what it meant at the hospital desk.',
+    focus: 'AI interaction · Conversation design',
+  },
   CoverSure: {
     name: 'CoverSure Home',
     challenge: 'People signed up, then uninstalled within five days, without adding a single policy.',
@@ -389,7 +406,7 @@ function Step({ progress, at, children }: { progress: MotionValue<number> | null
 }
 
 function CaseStudyContent({ project, index, total, onOpen, progress }: { project: Project; index: number; total: number; onOpen: () => void; progress: MotionValue<number> | null }) {
-  const copy = CARD_COPY[project.company] ?? { name: project.company, challenge: project.description, focus: project.category };
+  const copy = CARD_COPY[(project as any).cardKey ?? project.company] ?? { name: project.company, challenge: project.description, focus: project.category };
   const stats = ((project as any).impactStats as { value: string; label: string }[] | undefined)?.slice(0, 3);
   const num = String(index + 1).padStart(2, '0');
   const offsets = ['md:mt-0', 'md:mt-7', 'md:mt-3'];
@@ -503,10 +520,12 @@ export function ProjectStackingScroll() {
   // Hero outcome links open a case study by company name
   useEffect(() => {
     const open = (e: Event) => {
-      const p = projects.find((x) => x.company === (e as CustomEvent).detail);
+      const p = projects.find((x) => x.company === (e as CustomEvent).detail && !(x as any).isKYP);
       if (p) setSelectedProject(p);
     };
     window.addEventListener('open-case-study', open);
+    // Direct link: mehtasaloni.in/#kyp opens the AI case study
+    if (window.location.hash === '#kyp') setSelectedProject(projects.find((x) => (x as any).isKYP) ?? null);
     return () => window.removeEventListener('open-case-study', open);
   }, []);
   const listRef = useRef<HTMLDivElement>(null);
